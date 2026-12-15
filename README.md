@@ -12,7 +12,7 @@ All the questions are original study questions with explanations, written for re
 - **Review mistakes:** go over the questions you last got wrong
 - **Progress:** accuracy for each module, saved in your browser
 - **Arcade style:** fighting-game health bars (you against the exam), combos, K.O. screens and hacker ranks
-- **Music:** two original chiptune loops made live in the browser, a 140 BPM grime riddim and an arcade fighting-stage track. Press N to switch tracks or turn the music off.
+- **Music:** five original loops made live in the browser: Grime (140 BPM eskibeat), UK Drill, 2-Step Garage, Jungle and an Arcade fighting-stage track. It opens on Grime; press N to switch tracks or turn the music off.
 
 ## Run it
 
@@ -35,7 +35,7 @@ omarchy games vibes install https://github.com/brooklynkray/omarchy-ceh-practice
 | F / S | Flag / submit (mock exam) |
 | Esc | Pause / back |
 | M | Sound on or off |
-| N | Music: grime, arcade, off |
+| N | Change music track |
 | ? | Help |
 
 ## Adding questions

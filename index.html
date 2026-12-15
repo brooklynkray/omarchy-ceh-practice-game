@@ -231,11 +231,13 @@ const sfx = {
 // ---------------------------------------------------------------------------- music
 // Two original loops, sequenced live with Web Audio: a 140 BPM grime/eskibeat riddim and an arcade fighting-stage chiptune.
 const midi = m => 440 * Math.pow(2, (m - 69) / 12);
-const music = { track: saved.get('music', 'grime'), bus: null, timer: null, next: 0, step: 0 };
+const music = { track: 'grime',   // always opens on Grime; N changes it for this session
+  bus: null, timer: null, next: 0, step: 0 };
 let noiseBuffer = null;
-function mNote(t, m, len, { type = 'square', vol = 0.08, slide = 0, cutoff = 0, attack = 0.005 } = {}) {
+function mNote(t, m, len, { type = 'square', vol = 0.08, slide = 0, cutoff = 0, attack = 0.005, detune = 0 } = {}) {
   const osc = audio.createOscillator(), gain = audio.createGain(), f = midi(m);
   osc.type = type;
+  osc.detune.value = detune;
   osc.frequency.setValueAtTime(f, t);
   if (slide) osc.frequency.exponentialRampToValueAtTime(f * Math.pow(2, slide / 12), t + len);
   gain.gain.setValueAtTime(0.0001, t);
@@ -317,8 +319,70 @@ const TRACKS = {
       }
     },
   },
+  drill: {
+    name: 'UK Drill', bpm: 142, bars: 8,
+    // C# minor: sliding 808s, a snare on the 3 with late ghosts, triplet hi-hat rolls and a dark bell line.
+    bass: [   // [step, note, length in steps, slide in semitones]
+      [[0, 37, 6, 0], [7, 37, 2, 0], [10, 40, 5, -3]],
+      [[0, 37, 6, 0], [6, 44, 3, -7], [11, 42, 4, -5]],
+      [[0, 33, 6, 0], [7, 33, 2, 0], [10, 37, 5, -4]],
+      [[0, 35, 5, 0], [6, 35, 2, 0], [9, 40, 3, 0], [13, 39, 3, -2]],
+    ],
+    bells: [[73, 76, 80, 76], [73, 76, 81, 80], [69, 73, 76, 73], [71, 75, 78, 75]],
+    play(step, t, d) {
+      const bar = Math.floor(step / 16), s = step % 16, b = bar % 4;
+      for (const [at, n, len, slide] of this.bass[b]) if (at === s) { mNote(t, n, len * d, { type: 'sine', vol: 0.34, slide }); mKick(t, 0.45); }
+      if (s === 8) { mSnare(t, 0.45); mClap(t, 0.22); }
+      if ((bar % 2 && s === 15) || (bar % 2 === 0 && s === 14)) mSnare(t, 0.14);
+      const roll = (s === 6 && bar % 2) || (s === 12 && b === 1) || (s === 14 && b === 3);
+      if (roll) for (let k = 0; k < 3; k++) mHat(t + k * d * 2 / 3, 0.05);
+      else if (s % 2 === 0 && s !== 8) mHat(t, 0.045);
+      if (bar >= 2 && s % 4 === 0) {
+        mNote(t, this.bells[b][s / 4], d * 3.5, { type: 'triangle', vol: 0.035, attack: 0.003 });
+        mNote(t, this.bells[b][s / 4] + 12, d * 1.5, { type: 'sine', vol: 0.014 });
+      }
+    },
+  },
+  garage: {
+    name: '2-Step Garage', bpm: 132, bars: 8,
+    // Swung 2-step: skippy kicks, claps on 2 and 4, open hats on the offbeat, a bouncing sub and organ stabs.
+    roots: [36, 32, 34, 31],
+    chords: [[60, 63, 67, 70], [56, 60, 63, 67], [58, 62, 65, 68], [55, 58, 62, 65]],
+    play(step, t, d) {
+      const bar = Math.floor(step / 16), s = step % 16, b = bar % 4, tt = t + (s % 2 ? d * 0.32 : 0);
+      if (s === 0 || s === 10 || (bar % 2 && s === 7)) mKick(tt, 0.8);
+      if (s === 4 || s === 12) { mClap(tt, 0.35); mSnare(tt, 0.18); }
+      if ([2, 6, 10, 14].includes(s)) mHat(tt, 0.07, true); else mHat(tt, 0.025);
+      const bounce = { 0: 0, 3: 0, 6: 12, 10: 0, 13: 7 };
+      if (s in bounce) mNote(tt, this.roots[b] + 12 + bounce[s], d * 2.2, { type: 'sine', vol: 0.28, slide: s === 13 ? -2 : 0 });
+      if (bar >= 2 && [3, 6, 11].includes(s)) for (const n of this.chords[b]) {
+        mNote(tt, n, d * 1.6, { type: 'square', vol: 0.011, cutoff: 2200 });
+        mNote(tt, n + 12, d * 1.6, { type: 'sine', vol: 0.012 });
+      }
+      if (bar >= 4 && [0, 5, 9, 14].includes(s)) mNote(tt, this.chords[b][(s >> 2) % 4] + 12, d * 1.2, { type: 'triangle', vol: 0.03, slide: s === 14 ? 2 : 0 });
+    },
+  },
+  jungle: {
+    name: 'Jungle', bpm: 172, bars: 8,
+    // D minor: a chopped breakbeat with ghost snares, a detuned 'reese' bass, and a pad on the second pass.
+    roots: [38, 38, 34, 36],
+    pad: [[62, 65, 69], [62, 65, 69], [58, 62, 65], [60, 64, 67]],
+    play(step, t, d) {
+      const bar = Math.floor(step / 16), s = step % 16, b = bar % 4;
+      if (s === 0 || s === 10 || (b === 1 && s === 2)) mKick(t, 0.75);
+      if (s === 4 || s === 12) mSnare(t, 0.45);
+      if (s === 7 || s === 9 || (bar % 2 && s === 15)) mSnare(t, 0.13);
+      mHat(t, s % 2 ? 0.025 : 0.045, s === 6 && bar % 2 === 0);
+      if (s === 0 || s === 8) {
+        const n = this.roots[b] + (s === 8 && b === 1 ? 3 : 0);
+        for (const detune of [-14, 14]) mNote(t, n, d * 8, { type: 'sawtooth', vol: 0.05, cutoff: 420, detune, attack: 0.02 });
+        mNote(t, n - 12, d * 8, { type: 'sine', vol: 0.2, attack: 0.02 });
+      }
+      if (bar >= 4 && s === 0) for (const n of this.pad[b]) mNote(t, n, d * 15, { type: 'triangle', vol: 0.018, attack: 0.3 });
+    },
+  },
 };
-const MUSIC_ORDER = ['grime', 'arcade', 'off'];
+const MUSIC_ORDER = ['grime', 'drill', 'garage', 'jungle', 'arcade', 'off'];
 const musicName = () => TRACKS[music.track]?.name ?? 'Off';
 
 function musicSchedule() {
@@ -524,7 +588,7 @@ function menuItems() {
     { label: 'Review mistakes', note: miss ? `${miss} question${miss > 1 ? 's' : ''} you last got wrong` : 'nothing to review yet', off: !miss, run: () => start('practice', 'Review mistakes', shuffle(mistakes())) },
     { label: 'New questions only', note: fresh ? `${fresh} you haven't seen` : 'you have seen them all', off: !fresh, run: () => start('practice', 'New questions', shuffle(unseen()).slice(0, QUICK)) },
     { label: 'Progress', note: 'accuracy for each module', run: () => go('stats') },
-    { label: `Music: ${musicName()}`, note: 'grime · arcade · off  (N)', run: cycleMusic },
+    { label: `Music: ${musicName()}`, note: 'grime · drill · garage · jungle · arcade · off  (N)', run: cycleMusic },
   );
   return items;
 }
@@ -686,7 +750,7 @@ function renderOverlay() {
       <tr><td class="key">S</td><td>Submit (mock exam)</td></tr>
       <tr><td class="key">Esc / P</td><td>Pause, back${canLeave ? ', back to Game Vibes' : ''}</td></tr>
       <tr><td class="key">M</td><td>Sound on or off</td></tr>
-      <tr><td class="key">N</td><td>Music: grime, arcade, off</td></tr>
+      <tr><td class="key">N</td><td>Change music track</td></tr>
       </table><p class="dim">The mouse works everywhere too. Press any key to close.</p></div>`;
   }
 }
@@ -806,6 +870,8 @@ setInterval(() => {
 }, 250);
 addEventListener('pagehide', saveSession);
 
+// Start the music as soon as the browser allows it: at once if Game Vibes' key press counts, otherwise on the first key or click.
+try { audio = new AudioContext(); audio.resume().then(() => musicStart()).catch(() => {}); if (audio.state === 'running') musicStart(); } catch {}
 render();
 </script>
 </body>
