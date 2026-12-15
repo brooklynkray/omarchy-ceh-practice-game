@@ -16,12 +16,12 @@ All the questions are original study questions with explanations, written for re
 
 ## Run it
 
-It runs in any modern browser, on Linux, Windows or macOS, with nothing to install. Download or clone the repository and open `index.html`.
+It runs in any modern browser, on Linux, Windows or macOS, with nothing to install. Download the ZIP (green **Code** button → **Download ZIP**), unzip it, and open `index.html` in your browser.
 
 On **Omarchy**, install it into Game Vibes:
 
 ```bash
-omarchy games vibes install <this-repo-url>
+omarchy games vibes install https://github.com/brooklynkray/omarchy-ceh-practice-game
 ```
 
 ## Controls
