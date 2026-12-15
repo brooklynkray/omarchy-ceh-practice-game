@@ -1,0 +1,53 @@
+# CEH Practice
+
+A practice quiz and mock exam app for the **EC-Council Certified Ethical Hacker (CEH v13)** exam, organised by the 20 official modules.
+
+All the questions are original study questions with explanations, written for revision. They are **not** real exam questions or braindumps.
+
+## Features
+
+- **Quick quiz:** 20 random questions, with the answer and explanation shown after each one
+- **Module drill:** every question from one module
+- **Mock exam:** timed, with flagging and free navigation, and no answers until you submit
+- **Review mistakes:** go over the questions you last got wrong
+- **Progress:** accuracy for each module, saved in your browser
+- **Arcade style:** fighting-game health bars (you against the exam), combos, K.O. screens and hacker ranks
+- **Music:** two original chiptune loops made live in the browser, a 140 BPM grime riddim and an arcade fighting-stage track. Press N to switch tracks or turn the music off.
+
+## Run it
+
+It runs in any modern browser, on Linux, Windows or macOS, with nothing to install. Download or clone the repository and open `index.html`.
+
+On **Omarchy**, install it into Game Vibes:
+
+```bash
+omarchy games vibes install <this-repo-url>
+```
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| ↑ ↓ / W S | Move |
+| A–D / 1–4 | Answer |
+| Enter / Space | Choose, next question |
+| ← → | Previous / next (mock exam) |
+| F / S | Flag / submit (mock exam) |
+| Esc | Pause / back |
+| M | Sound on or off |
+| N | Music: grime, arcade, off |
+| ? | Help |
+
+## Adding questions
+
+The questions live in `questions-*.js` files. Each module's questions are one `addQuestions(module, [...])` call with entries in this form:
+
+```js
+["Question text?", ["Correct answer", "Wrong", "Wrong", "Wrong"], "Explanation."]
+```
+
+Always write the correct answer first, because the app shuffles the options. Add new questions to the end of a module's list, so saved progress stays valid. A new file also needs a `<script src>` line in `index.html`.
+
+## Status
+
+300 questions across modules 1–5 and 7–20. Module 6 (System Hacking) has no questions yet, so contributions for it are welcome.
