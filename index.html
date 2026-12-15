@@ -70,7 +70,7 @@
   .mods .n { text-align: right; }
   .review { margin-top: 28px; display: grid; gap: 14px; }
   .review .card p { margin: 6px 0; }
-  .overlay { position: fixed; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--background) 70%, transparent); backdrop-filter: blur(3px); }
+  .overlay { position: fixed; inset: 0; z-index: 55; display: none; place-items: center; background: color-mix(in srgb, var(--background) 70%, transparent); backdrop-filter: blur(3px); }
   .overlay.show { display: grid; }
   .overlay .card { min-width: 380px; max-width: 640px; text-align: center; }
   .overlay table { margin: 12px auto; border-spacing: 18px 6px; text-align: left; }
