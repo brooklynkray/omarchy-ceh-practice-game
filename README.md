@@ -1,10 +1,18 @@
-# CEH Practice
+<h1 align="center">CEH Practice</h1>
+
+<p align="center"><b>Revision as a fighting game. You against the exam.</b></p>
+
+<p align="center"><a href="https://brooklynkray.github.io/omarchy-ceh-practice-game/"><img src="docs/fight.png" alt="A question opening with FIGHT! and two health bars, you against the exam" width="100%"></a></p>
+
+<h3 align="center"><a href="https://brooklynkray.github.io/omarchy-ceh-practice-game/">▶ Play it now, free, in your browser</a></h3>
 
 A practice quiz and mock exam app for the **EC-Council Certified Ethical Hacker (CEH v13)** exam, organised by the 20 official modules.
 
-**▶ Play it in your browser:** https://brooklynkray.github.io/omarchy-ceh-practice-game/
-
 All the questions are original study questions with explanations, written for revision. They are **not** real exam questions or braindumps.
+
+| Pick your fight | Every answer explained |
+|---|---|
+| ![The menu: quick quiz, module drill, mock exam](docs/menu.png) | ![A correct answer with its explanation](docs/question.png) |
 
 ## Features
 
