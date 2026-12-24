@@ -63,3 +63,7 @@ Always write the correct answer first, because the app shuffles the options. Kee
 300 questions across modules 1–5 and 7–20. Module 6 (System Hacking) has no questions yet, so contributions for it are welcome.
 
 This is an independent study project. It isn't affiliated with or endorsed by EC-Council.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it.
